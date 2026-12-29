@@ -1,0 +1,99 @@
+{
+  "format": "settings-values",
+  "schemaVersion": 1,
+  "fileRole": "main-defaults",
+  "meta": {
+    "appVersion": "0.1",
+    "description": "Context Launcher defaults"
+  },
+  "values": {
+    "settings.trigger": "#q",
+    "settings.browser": "",
+    "settings.search_provider": "https://www.google.com/search?q={urlencoded}",
+    "settings.theme": "system",
+    "settings.menu_style": "modern",
+    "settings.menu_show_settings": true,
+    "settings.start_with_windows": false,
+    "settings.copy_timeout_ms": 1000,
+    "settings.debug": false,
+    "popup.enabled": false,
+    "popup.show_copy_button": true,
+    "popup.auto_copy": false,
+    "popup.copy_notice": true,
+    "popup.max_buttons": 3,
+    "popup.delay_ms": 200,
+    "popup.min_chars": 2,
+    "popup.autohide_ms": 6000,
+    "popup.screen_reader_flag": false,
+    "popup.use_clipboard_probe": false,
+    "popup.excluded_programs": "WindowsTerminal.exe\ncmd.exe\npowershell.exe\npwsh.exe\nEXCEL.EXE\nWINWORD.EXE\nmstsc.exe\nKeePass.exe\nKeePassXC.exe\n1Password.exe\nBitwarden.exe",
+    "search.engines": [
+      {
+        "enabled": true,
+        "name": "Open in Browser",
+        "actionType": "browser",
+        "target": "",
+        "showFor": "selected",
+        "icon": ""
+      },
+      {
+        "enabled": true,
+        "name": "Google",
+        "actionType": "url",
+        "target": "https://www.google.com/search?q={urlencoded}",
+        "showFor": "any",
+        "icon": ""
+      },
+      {
+        "enabled": true,
+        "name": "Wikipedia",
+        "actionType": "url",
+        "target": "https://en.wikipedia.org/wiki/Special:Search?search={urlencoded}",
+        "showFor": "any",
+        "icon": ""
+      },
+      {
+        "enabled": true,
+        "name": "YouTube",
+        "actionType": "url",
+        "target": "https://www.youtube.com/results?search_query={urlencoded}",
+        "showFor": "any",
+        "icon": ""
+      },
+      {
+        "enabled": true,
+        "name": "DuckDuckGo",
+        "actionType": "url",
+        "target": "https://duckduckgo.com/?q={urlencoded}",
+        "showFor": "any",
+        "icon": ""
+      },
+      {
+        "enabled": true,
+        "name": "IMDB",
+        "actionType": "url",
+        "target": "https://www.imdb.com/find?q={urlencoded}",
+        "showFor": "any",
+        "icon": ""
+      }
+    ],
+    "tools.system": [
+      {
+        "enabled": true,
+        "name": "Open in Notepad",
+        "actionType": "program",
+        "target": "notepad.exe",
+        "showFor": "any",
+        "icon": ""
+      },
+      {
+        "enabled": true,
+        "name": "Show in Explorer",
+        "actionType": "folder",
+        "target": "{text}",
+        "showFor": "path",
+        "icon": ""
+      }
+    ]
+  }
+}

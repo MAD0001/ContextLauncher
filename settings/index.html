@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Context Launcher Settings</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top-header"><h1>Context Launcher Settings <span id="app-version" style="font-size:x-small"></span></h1><button id="dl" hidden>Download user.json</button><span id="status" role="status"></span></header>
+<main><div id="fail" hidden></div><settings-component id="sc" save-mode="auto"></settings-component></main>
+<script src="sc.min.js"></script>
+<script>
+(async function(){
+  const component=document.getElementById('sc');
+  try {
+    const response=await fetch('style.css',{cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const css=await response.text();
+    const root=component.shadowRoot;
+    if(!root)return;
+    if('adoptedStyleSheets' in root){
+      const sheet=new CSSStyleSheet();
+      sheet.replaceSync(css);
+      root.adoptedStyleSheets=[...root.adoptedStyleSheets,sheet];
+    }else{
+      const style=document.createElement('style');
+      style.dataset.contextLauncherSettings='';
+      style.textContent=css;
+      root.append(style);
+    }
+  } catch(e) {
+    console.warn('Could not load style.css into the settings component.',e);
+  }
+})();
+</script>
+<script>
+(async function(){
+const FILES={structure:'ui_structure.json',defaults:'defaults.json'};
+const DEV_FILE='user.dev.json';
+const DEV_USER='settings/user.dev.json';           // used only with start.py (development)
+const $=id=>document.getElementById(id), sc=$('sc'), st=$('status');
+const wv=window.chrome&&window.chrome.webview;     // present inside the Context Launcher window
+const say=(t,c)=>{st.textContent=t;st.className=c||''};
+const pend={};let host=null,devToken=null,lastUser=null,uiInit=null;
+const SEP='\x1f';
+function fail(m){$('fail').hidden=false;$('fail').textContent=m;sc.hidden=true}
+let loaded;try{loaded=await SC.load(FILES)}catch(e){return fail(e.message)}
+const config=loaded.config;
+const appVersion=config.defaults&&config.defaults.meta&&config.defaults.meta.appVersion;
+$('app-version').textContent=appVersion?'v'+appVersion:'';
+if(wv){                                            /* ---- inside the AHK window ---- */
+  host='webview';
+  const init=new Promise(res=>{wv.addEventListener('message',e=>{
+    const m=String(e.data),p=m.split(SEP);
+    if(p[0]==='init')res({user:p[1]?JSON.parse(p[1]):null,managed:p[2]?JSON.parse(p[2]):null,ui:p[3]?JSON.parse(p[3]):null});
+    else if(p[0]==='picked'&&pend[p[1]]){pend[p[1]](p[2]||null);delete pend[p[1]]}
+    else if(p[0]==='saved')say('Saved '+new Date().toLocaleTimeString(),'ok');
+    else if(p[0]==='error')say('Could not save: '+p[1],'err');
+  })});
+  wv.postMessage('init');
+  const h=await init;if(h.user)config.user=h.user;if(h.managed)config.managed=h.managed;uiInit=h.ui;
+  let n=0;config.pickPath=({spec})=>new Promise(res=>{const id=String(++n);pend[id]=res;wv.postMessage('pick'+SEP+id+SEP+(spec&&spec.pickKind||'file'))});
+}else{                                             /* ---- plain browser (development) ---- */
+  try{const j=await (await fetch('/api/ping',{cache:'no-store'})).json();if(j.ok&&j.writable.includes(DEV_USER)){host='server';devToken=j.token}}catch(e){}
+  try{const r=await fetch(DEV_FILE,{cache:'no-store'});if(r.ok)config.user=await r.json()}catch(e){}
+  if(!host){$('dl').hidden=false;$('dl').onclick=()=>{if(!lastUser)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lastUser,null,2)],{type:'application/json'}));a.download='user.json';a.click()};say('Preview only: changes are not saved. Use Download.')}
+  else say('Development mode: saving to '+DEV_USER,'ok');
+}
+if(!wv){try{uiInit=JSON.parse(localStorage.getItem('cl.ui')||'null')}catch(e){}}
+if(uiInit)sc.uiState=uiInit;                       /* remembered between sessions: advanced switch, column widths */
+sc.config=config;
+let themeSelect=null;
+function saveTheme(theme){
+  const user=JSON.parse(JSON.stringify(config.user||{format:'settings-values',schemaVersion:1,fileRole:'user',meta:{},values:{}}));
+  user.values=user.values||{};
+  user.values['settings.theme']=theme;
+  config.user=user;
+  sc.config=config;
+  lastUser=user;
+  const text=JSON.stringify(user,null,2);
+  if(host==='webview')wv.postMessage('save'+SEP+text);
+  else if(host==='server'){fetch('/api/save?path='+encodeURIComponent(DEV_USER),{method:'PUT',headers:{'X-SC-Token':devToken,'Content-Type':'application/json'},body:text}).then(async r=>{
+    if(!r.ok)throw new Error((await r.json()).error);
+    say('Saved '+new Date().toLocaleTimeString(),'ok');
+  }).catch(err=>say('Could not save: '+err.message,'err'));}
+}
+function ensureThemePicker(){
+  if(!sc.shadowRoot)return;
+  const bar=sc.shadowRoot.querySelector('.bar');
+  if(!bar)return;
+  themeSelect=sc.shadowRoot.querySelector('#theme-select');
+  if(!themeSelect){
+    const label=document.createElement('label');
+    label.className='theme-picker';
+    label.htmlFor='theme-select';
+    label.append(document.createTextNode('Theme '));
+    themeSelect=document.createElement('select');
+    themeSelect.id='theme-select';
+    themeSelect.setAttribute('aria-label','Theme');
+    [['system','System'],['light','Light'],['dark','Dark']].forEach(([value,text])=>{
+      const option=document.createElement('option');
+      option.value=value;option.textContent=text;themeSelect.append(option);
+    });
+    label.append(themeSelect);
+    bar.append(label);
+  }
+  syncThemePicker(document.documentElement.dataset.theme||'system',false);
+  return themeSelect;
+}
+function syncThemePicker(theme,ensure=true){
+  const value=['light','dark'].includes(theme)?theme:'system';
+  if(ensure)ensureThemePicker();
+  if(!themeSelect)return;
+  themeSelect.value=value;
+  for(const option of themeSelect.options)
+    option.selected=option.value===value;
+}
+function applyTheme(theme){
+  const value=['light','dark'].includes(theme)?theme:'system';
+  document.documentElement.dataset.theme=value;
+  if(value==='system')sc.removeAttribute('theme');
+  else sc.setAttribute('theme',value);
+  syncThemePicker(value);
+}
+const initialTheme=config.user&&config.user.values&&config.user.values['settings.theme']||config.defaults&&config.defaults.values&&config.defaults.values['settings.theme']||'system';
+applyTheme(initialTheme);
+ensureThemePicker();
+sc.shadowRoot.addEventListener('change',e=>{
+  if(e.target&&e.target.id==='theme-select'){
+    applyTheme(e.target.value);
+    saveTheme(e.target.value);
+  }
+});
+new MutationObserver(()=>syncThemePicker(document.documentElement.dataset.theme||'system')).observe(sc.shadowRoot,{childList:true,subtree:true});
+sc.addEventListener('settings-ui-state',e=>{const t=JSON.stringify(e.detail.state);
+  if(host==='webview')wv.postMessage('ui'+SEP+t);else{try{localStorage.setItem('cl.ui',t)}catch(x){}}});
+sc.addEventListener('settings-change',async e=>{
+  lastUser=e.detail.user;const text=JSON.stringify(e.detail.user,null,2);
+  applyTheme(e.detail.user.values&&e.detail.user.values['settings.theme']||'system');
+  if(host==='webview')wv.postMessage('save'+SEP+text);
+  else if(host==='server'){try{const r=await fetch('/api/save?path='+encodeURIComponent(DEV_USER),{method:'PUT',headers:{'X-SC-Token':devToken,'Content-Type':'application/json'},body:text});if(!r.ok)throw new Error((await r.json()).error);say('Saved '+new Date().toLocaleTimeString(),'ok')}catch(err){say('Could not save: '+err.message,'err')}}
+});
+sc.addEventListener('settings-error',e=>fail(e.detail.message));
+window.__sc=sc;
+})();
+</script></body></html>

@@ -1,0 +1,661 @@
+{
+  "format": "settings-ui",
+  "schemaVersion": 1,
+  "fileRole": "ui-structure",
+  "meta": {
+    "app": "Context Launcher",
+    "description": "Menu for selected text. Tabs with menu lists become the menu; the first one is the top level, the others are submenus."
+  },
+  "i18n": {
+    "defaultLocale": "en",
+    "keyTemplate": "ui.{id}.label",
+    "tooltipKeyTemplate": "ui.{id}.tooltip"
+  },
+  "resolutionOrder": [
+    "main-defaults",
+    "site-defaults",
+    "user",
+    "managed"
+  ],
+  "tabs": [
+    {
+      "id": "main_menu",
+      "label": "Main Menu",
+      "order": 10,
+      "sections": [
+        {
+          "id": "engines",
+          "type": "list",
+          "key": "search.engines",
+          "label": "Main menu entries",
+          "description": "These entries appear directly at the top level of the Context Launcher menu. Variables for the Target column: {text} = the selected text, {urlencoded} = the selected text made safe for web addresses, {clipboard} = what was on the clipboard before, {date} = today (yyyy-MM-dd). Environment variables such as %USERPROFILE% also work.",
+          "merge": "replace",
+          "toolbar": {
+            "addRow": true,
+            "removeRow": true,
+            "duplicateRow": true,
+            "reorder": true
+          },
+          "validation": {
+            "uniqueBy": [
+              [
+                "name"
+              ]
+            ]
+          },
+          "rowRules": [
+            {
+              "id": "target_required",
+              "rule": "requiresIf",
+              "if": {
+                "column": "actionType",
+                "op": "notEquals",
+                "value": "browser"
+              },
+              "then": {
+                "column": "target",
+                "op": "isNotEmpty"
+              },
+              "message": "Enter a target for this action."
+            },
+            {
+              "id": "url_needs_http",
+              "rule": "requiresIf",
+              "if": {
+                "column": "actionType",
+                "op": "equals",
+                "value": "url"
+              },
+              "then": {
+                "any": [
+                  {
+                    "column": "target",
+                    "op": "startsWith",
+                    "value": "https://"
+                  },
+                  {
+                    "column": "target",
+                    "op": "startsWith",
+                    "value": "http://"
+                  }
+                ]
+              },
+              "message": "A web address must start with http:// or https://."
+            }
+          ],
+          "columns": [
+            {
+              "id": "enabled",
+              "type": "checkbox",
+              "label": "On",
+              "width": "64px",
+              "minWidth": "44px",
+              "newRowDefault": true,
+              "tooltip": "Untick to hide this entry from the menu without deleting it."
+            },
+            {
+              "id": "name",
+              "type": "input",
+              "label": "Name",
+              "width": "140px",
+              "minWidth": "80px",
+              "validation": {
+                "required": true,
+                "maxLength": 60
+              },
+              "tooltip": "The text shown in the menu. Put & before a letter to make it a keyboard shortcut, for example &Google."
+            },
+            {
+              "id": "actionType",
+              "type": "dropdown",
+              "label": "Action",
+              "width": "150px",
+              "newRowDefault": "url",
+              "options": [
+                {
+                  "label": "Browser (smart)",
+                  "value": "browser"
+                },
+                {
+                  "label": "Web address",
+                  "value": "url"
+                },
+                {
+                  "label": "Program",
+                  "value": "program"
+                },
+                {
+                  "label": "PowerShell script",
+                  "value": "powershell"
+                },
+                {
+                  "label": "Folder or file",
+                  "value": "folder"
+                }
+              ],
+              "tooltip": "What happens when you click the entry.\nBrowser (smart): opens a web address, a domain, or searches for the selected text.\nWeb address: opens the address you enter as Target.\nProgram: starts a program.\nPowerShell script: runs a .ps1 file.\nFolder or file: opens a folder (or shows a file in Explorer)."
+            },
+            {
+              "id": "target",
+              "type": "input",
+              "label": "Target",
+              "placeholderBy": {
+                "column": "actionType",
+                "map": {
+                  "browser": "(not needed)",
+                  "url": "https://www.example.com/search?q={urlencoded}",
+                  "program": "C:\\Program Files\\App\\app.exe --open {text}",
+                  "powershell": "C:\\Scripts\\Lookup.ps1 {text}",
+                  "folder": "C:\\Customers\\{text}"
+                }
+              },
+              "tooltip": "What to open. It depends on Action:\nWeb address: https://… (use {urlencoded} where the selected text belongs).\nProgram: full path, then optional arguments, for example C:\\Tools\\app.exe --open {text}.\nPowerShell script: path to the .ps1 file, then optional arguments.\nFolder or file: the path, for example C:\\Customers\\{text}.\nBrowser (smart): leave empty."
+            },
+            {
+              "id": "showFor",
+              "type": "dropdown",
+              "label": "Show for",
+              "width": "125px",
+              "newRowDefault": "any",
+              "options": [
+                {
+                  "label": "Any text",
+                  "value": "any"
+                },
+                {
+                  "label": "Selected text",
+                  "value": "selected"
+                },
+                {
+                  "label": "Web addresses",
+                  "value": "url"
+                },
+                {
+                  "label": "Email addresses",
+                  "value": "email"
+                },
+                {
+                  "label": "Numbers",
+                  "value": "number"
+                },
+                {
+                  "label": "File or folder paths",
+                  "value": "path"
+                }
+              ],
+              "tooltip": "Show this entry only when the selected text looks like this. Use Any text to always show it; use Selected text to hide it when no text is selected."
+            },
+            {
+              "id": "icon",
+              "type": "path",
+              "label": "Icon",
+              "width": "80px",
+              "tooltip": "Optional. Path to an icon or image file (.ico, .png, .exe) shown next to the entry."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "label": "Tools",
+      "order": 20,
+      "sections": [
+        {
+          "id": "system",
+          "type": "list",
+          "key": "tools.system",
+          "label": "Menu entries",
+          "description": "These entries appear in a submenu named Tools, below the main menu entries. Variables for the Target column: {text} = the selected text, {urlencoded} = the selected text made safe for web addresses, {clipboard} = what was on the clipboard before, {date} = today (yyyy-MM-dd). Environment variables such as %USERPROFILE% also work.",
+          "merge": "replace",
+          "toolbar": {
+            "addRow": true,
+            "removeRow": true,
+            "duplicateRow": true,
+            "reorder": true
+          },
+          "validation": {
+            "uniqueBy": [
+              [
+                "name"
+              ]
+            ]
+          },
+          "rowRules": [
+            {
+              "id": "target_required",
+              "rule": "requiresIf",
+              "if": {
+                "column": "actionType",
+                "op": "notEquals",
+                "value": "browser"
+              },
+              "then": {
+                "column": "target",
+                "op": "isNotEmpty"
+              },
+              "message": "Enter a target for this action."
+            },
+            {
+              "id": "url_needs_http",
+              "rule": "requiresIf",
+              "if": {
+                "column": "actionType",
+                "op": "equals",
+                "value": "url"
+              },
+              "then": {
+                "any": [
+                  {
+                    "column": "target",
+                    "op": "startsWith",
+                    "value": "https://"
+                  },
+                  {
+                    "column": "target",
+                    "op": "startsWith",
+                    "value": "http://"
+                  }
+                ]
+              },
+              "message": "A web address must start with http:// or https://."
+            }
+          ],
+          "columns": [
+            {
+              "id": "enabled",
+              "type": "checkbox",
+              "label": "On",
+              "width": "64px",
+              "minWidth": "44px",
+              "newRowDefault": true,
+              "tooltip": "Untick to hide this entry from the menu without deleting it."
+            },
+            {
+              "id": "name",
+              "type": "input",
+              "label": "Name",
+              "width": "140px",
+              "minWidth": "80px",
+              "validation": {
+                "required": true,
+                "maxLength": 60
+              },
+              "tooltip": "The text shown in the menu. Put & before a letter to make it a keyboard shortcut, for example &Google."
+            },
+            {
+              "id": "actionType",
+              "type": "dropdown",
+              "label": "Action",
+              "width": "150px",
+              "newRowDefault": "url",
+              "options": [
+                {
+                  "label": "Browser (smart)",
+                  "value": "browser"
+                },
+                {
+                  "label": "Web address",
+                  "value": "url"
+                },
+                {
+                  "label": "Program",
+                  "value": "program"
+                },
+                {
+                  "label": "PowerShell script",
+                  "value": "powershell"
+                },
+                {
+                  "label": "Folder or file",
+                  "value": "folder"
+                }
+              ],
+              "tooltip": "What happens when you click the entry.\nBrowser (smart): opens a web address, a domain, or searches for the selected text.\nWeb address: opens the address you enter as Target.\nProgram: starts a program.\nPowerShell script: runs a .ps1 file.\nFolder or file: opens a folder (or shows a file in Explorer)."
+            },
+            {
+              "id": "target",
+              "type": "input",
+              "label": "Target",
+              "placeholderBy": {
+                "column": "actionType",
+                "map": {
+                  "browser": "(not needed)",
+                  "url": "https://www.example.com/search?q={urlencoded}",
+                  "program": "C:\\Program Files\\App\\app.exe --open {text}",
+                  "powershell": "C:\\Scripts\\Lookup.ps1 {text}",
+                  "folder": "C:\\Customers\\{text}"
+                }
+              },
+              "tooltip": "What to open. It depends on Action:\nWeb address: https://… (use {urlencoded} where the selected text belongs).\nProgram: full path, then optional arguments, for example C:\\Tools\\app.exe --open {text}.\nPowerShell script: path to the .ps1 file, then optional arguments.\nFolder or file: the path, for example C:\\Customers\\{text}.\nBrowser (smart): leave empty."
+            },
+            {
+              "id": "showFor",
+              "type": "dropdown",
+              "label": "Show for",
+              "width": "125px",
+              "newRowDefault": "any",
+              "options": [
+                {
+                  "label": "Any text",
+                  "value": "any"
+                },
+                {
+                  "label": "Selected text",
+                  "value": "selected"
+                },
+                {
+                  "label": "Web addresses",
+                  "value": "url"
+                },
+                {
+                  "label": "Email addresses",
+                  "value": "email"
+                },
+                {
+                  "label": "Numbers",
+                  "value": "number"
+                },
+                {
+                  "label": "File or folder paths",
+                  "value": "path"
+                }
+              ],
+              "tooltip": "Show this entry only when the selected text looks like this. Use Any text to always show it; use Selected text to hide it when no text is selected."
+            },
+            {
+              "id": "icon",
+              "type": "path",
+              "label": "Icon",
+              "width": "80px",
+              "tooltip": "Optional. Path to an icon or image file (.ico, .png, .exe) shown next to the entry."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "label": "General",
+      "order": 30,
+      "sections": [
+        {
+          "id": "general_main",
+          "label": "General",
+          "fields": [
+            {
+              "key": "settings.trigger",
+              "type": "input",
+              "label": "Shortcut",
+              "tooltip": "Keyboard shortcut that opens the menu for the selected text. # = Windows key, ^ = Ctrl, ! = Alt, + = Shift. Examples: #q (Win+Q), ^!q (Ctrl+Alt+Q), +F9 (Shift+F9).",
+              "validation": {
+                "required": true
+              }
+            },
+            {
+              "key": "settings.browser",
+              "type": "path",
+              "label": "Browser",
+              "tooltip": "Program used to open web addresses. Leave empty to use the Windows default browser."
+            },
+            {
+              "key": "settings.search_provider",
+              "type": "input",
+              "label": "Search address",
+              "tooltip": "Used by the Browser (smart) action when the selected text is not a web address. {urlencoded} is replaced by the selected text.",
+              "validation": {
+                "required": true
+              }
+            },
+            {
+              "key": "settings.theme",
+              "type": "dropdown",
+              "label": "Theme",
+              "tooltip": "Choose how the settings window appearance follows the system or uses a fixed light or dark theme.",
+              "options": [
+                {
+                  "label": "System",
+                  "value": "system"
+                },
+                {
+                  "label": "Light",
+                  "value": "light"
+                },
+                {
+                  "label": "Dark",
+                  "value": "dark"
+                }
+              ]
+            },
+            {
+              "key": "settings.menu_style",
+              "type": "dropdown",
+              "label": "Menu style",
+              "tooltip": "Modern: rounded menu that matches the selection bar (arrow keys, Enter, Esc and typing a letter work). Classic: the standard Windows menu, which also shows entry icons.",
+              "options": [
+                {
+                  "label": "Modern",
+                  "value": "modern"
+                },
+                {
+                  "label": "Classic",
+                  "value": "classic"
+                }
+              ]
+            },
+            {
+              "key": "settings.menu_show_settings",
+              "type": "checkbox",
+              "label": "Show Settings in the menu",
+              "tooltip": "Adds a Settings… entry at the bottom of the Context Launcher menu. If you turn it off, open the settings from the tray icon instead."
+            },
+            {
+              "key": "settings.start_with_windows",
+              "type": "checkbox",
+              "label": "Start with Windows",
+              "tooltip": "Start Context Launcher automatically when you sign in."
+            }
+          ]
+        },
+        {
+          "id": "popup",
+          "label": "Menu on selection",
+          "description": "Show a small bar next to text as soon as you select it, similar to the context options in Opera.",
+          "fields": [
+            {
+              "key": "popup.enabled",
+              "type": "checkbox",
+              "label": "Show bar when text is selected",
+              "tooltip": "Shows a small bar above the selected text with the first menu entries and a … button for the full menu. Works best in browsers, Office and other apps with standard text controls."
+            },
+            {
+              "key": "popup.show_copy_button",
+              "type": "checkbox",
+              "label": "Show Copy button",
+              "tooltip": "Adds a Copy button to the bar.",
+              "enabledWhen": {
+                "key": "popup.enabled",
+                "op": "equals",
+                "value": true
+              }
+            },
+            {
+              "key": "popup.auto_copy",
+              "type": "checkbox",
+              "label": "Copy automatically on select",
+              "tooltip": "Copies the selected text to the clipboard as soon as you select it. Plain text only (formatting is not kept).",
+              "enabledWhen": {
+                "key": "popup.enabled",
+                "op": "equals",
+                "value": true
+              }
+            },
+            {
+              "key": "popup.copy_notice",
+              "type": "checkbox",
+              "label": "Show a short Copied notice",
+              "tooltip": "Briefly shows Copied in the bar after text was copied to the clipboard.",
+              "enabledWhen": {
+                "all": [
+                  {
+                    "key": "popup.enabled",
+                    "op": "equals",
+                    "value": true
+                  },
+                  {
+                    "any": [
+                      {
+                        "key": "popup.show_copy_button",
+                        "op": "equals",
+                        "value": true
+                      },
+                      {
+                        "key": "popup.auto_copy",
+                        "op": "equals",
+                        "value": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "key": "popup.max_buttons",
+              "type": "integer",
+              "label": "Entries in the bar",
+              "tooltip": "How many menu entries are shown as buttons in the bar. The rest are in the … menu.",
+              "validation": {
+                "min": 0,
+                "max": 8,
+                "step": 1
+              },
+              "advanced": true,
+              "enabledWhen": {
+                "key": "popup.enabled",
+                "op": "equals",
+                "value": true
+              }
+            },
+            {
+              "key": "popup.delay_ms",
+              "type": "integer",
+              "label": "Delay before the bar appears",
+              "tooltip": "Milliseconds to wait after you stop selecting.",
+              "unit": "ms",
+              "validation": {
+                "min": 50,
+                "max": 2000,
+                "step": 10
+              },
+              "advanced": true,
+              "enabledWhen": {
+                "key": "popup.enabled",
+                "op": "equals",
+                "value": true
+              }
+            },
+            {
+              "key": "popup.min_chars",
+              "type": "integer",
+              "label": "Minimum selection length",
+              "tooltip": "The bar only appears when at least this many characters are selected.",
+              "validation": {
+                "min": 1,
+                "max": 100,
+                "step": 1
+              },
+              "advanced": true,
+              "enabledWhen": {
+                "key": "popup.enabled",
+                "op": "equals",
+                "value": true
+              }
+            },
+            {
+              "key": "popup.autohide_ms",
+              "type": "integer",
+              "label": "Hide after",
+              "tooltip": "Milliseconds until the bar disappears by itself. 0 keeps it until you click elsewhere.",
+              "unit": "ms",
+              "validation": {
+                "min": 0,
+                "max": 60000,
+                "step": 100
+              },
+              "advanced": true,
+              "enabledWhen": {
+                "key": "popup.enabled",
+                "op": "equals",
+                "value": true
+              }
+            },
+            {
+              "key": "popup.screen_reader_flag",
+              "type": "checkbox",
+              "label": "Support VS Code and other Electron apps",
+              "tooltip": "Turns on the Windows setting 'a screen reader is running' so apps that hide their text from other programs (VS Code and other Electron apps) report the selection. Some programs change how they draw while it is on: Word then shows selected text in inverted colors. Leave off unless you need it, and restart those apps after changing it.",
+              "advanced": true,
+              "enabledWhen": {
+                "key": "popup.enabled",
+                "op": "equals",
+                "value": true
+              }
+            },
+            {
+              "key": "popup.use_clipboard_probe",
+              "type": "checkbox",
+              "label": "Compatibility mode (use Ctrl+C)",
+              "tooltip": "For programs where the normal detection finds nothing. Context Launcher then presses Ctrl+C to read the selection, which fills the Windows clipboard history and can interfere with some programs. Leave off unless needed.",
+              "advanced": true,
+              "enabledWhen": {
+                "key": "popup.enabled",
+                "op": "equals",
+                "value": true
+              }
+            },
+            {
+              "key": "popup.excluded_programs",
+              "type": "textarea",
+              "label": "Never show in these programs",
+              "tooltip": "One program file name per line, for example WindowsTerminal.exe.",
+              "advanced": true,
+              "enabledWhen": {
+                "key": "popup.enabled",
+                "op": "equals",
+                "value": true
+              },
+              "rows": 5
+            }
+          ]
+        },
+        {
+          "id": "advanced_main",
+          "label": "Advanced",
+          "fields": [
+            {
+              "key": "settings.copy_timeout_ms",
+              "type": "integer",
+              "label": "Copy timeout",
+              "tooltip": "How long to wait for the selected text to arrive on the clipboard when you use the shortcut.",
+              "unit": "ms",
+              "validation": {
+                "min": 100,
+                "max": 5000,
+                "step": 50
+              },
+              "advanced": true
+            },
+            {
+              "key": "settings.debug",
+              "type": "checkbox",
+              "label": "Write a log file",
+              "tooltip": "Writes ContextLauncher.log next to the user settings. Use it when something does not work.",
+              "advanced": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "crossValidation": []
+}

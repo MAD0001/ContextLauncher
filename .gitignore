@@ -1,0 +1,25 @@
+# Local settings state
+settings/user.dev.json
+settings/user.dev.json.*
+settings/*.tmp
+settings/*.bak
+
+# Local files to ignore
+start.py
+
+# Runtime data and logs
+*.log
+*.tmp
+*.bak
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+

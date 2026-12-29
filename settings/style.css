@@ -1,0 +1,177 @@
+:root {
+  --cl-page-background: light-dark(#f4f5f8, #0f131a);
+  --cl-page-text: light-dark(#151a23, #e8ecf3);
+  --cl-muted-text: light-dark(#5a6473, #9aa5b6);
+  --cl-toolbar-background: light-dark(#ffffff, #171c25);
+  --cl-border: light-dark(#dde1e8, #2a3240);
+  --cl-success: light-dark(#14703f, #6fd59b);
+  --cl-error: light-dark(#b42318, #ff8a80);
+
+  --cl-accent: light-dark(#2f4fdd, #7c93ff);
+  --cl-accent-text: light-dark(#2342c4, #a9b8ff);
+  --cl-accent-tint: light-dark(#edf1ff, #1d2644);
+  --cl-card-background: light-dark(#ffffff, #171c25);
+  --cl-card-border: light-dark(#dde1e8, #2a3240);
+  --cl-card-shadow: 0 1px 3px light-dark(rgba(20, 25, 35, 0.08), rgba(0, 0, 0, 0.28));
+  --cl-section-radius: 12px;
+  --cl-section-padding: 16px;
+  --cl-section-gap: 14px;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:host([theme="light"]) {
+  color-scheme: light;
+}
+
+:host([theme="dark"]) {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--cl-page-background);
+  color: var(--cl-page-text);
+  font: 14px/1.45 system-ui, "Segoe UI", sans-serif;
+}
+
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--cl-toolbar-background);
+  border-bottom: 1px solid var(--cl-border);
+}
+
+header.top-header {
+  flex-direction: row;
+  align-items: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#status {
+  margin-left: auto;
+  color: var(--cl-muted-text);
+  font-size: 13px;
+}
+
+#status.ok {
+  color: var(--cl-success);
+}
+
+#status.err {
+  color: var(--cl-error);
+}
+
+.theme-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cl-muted-text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.bar > .theme-picker {
+  margin-left: auto;
+}
+
+.theme-picker select {
+  border: 1px solid var(--cl-border);
+  border-radius: 6px;
+  background: var(--cl-toolbar-background);
+  color: var(--cl-page-text);
+  font: inherit;
+}
+
+.theme-picker select {
+  padding: 3px 7px;
+}
+
+header button {
+  padding: 4px 10px;
+  border: 1px solid var(--cl-border);
+  border-radius: 6px;
+  background: var(--cl-toolbar-background);
+  color: var(--cl-page-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 16px;
+}
+
+settings-component {
+  height: 100%;
+  --sc-bg: var(--cl-card-background);
+  --sc-surface: var(--cl-toolbar-background);
+  --sc-border: var(--cl-card-border);
+  --sc-text: var(--cl-page-text);
+  --sc-muted: var(--cl-muted-text);
+  --sc-accent: var(--cl-accent);
+  --sc-accent-tint: var(--cl-accent-tint);
+  --sc-accent-text: var(--cl-accent-text);
+  --sc-radius: var(--cl-section-radius);
+}
+
+#fail {
+  padding: 16px;
+  color: var(--cl-error);
+}
+
+/* These rules are copied into the settings component's shadow root. */
+.sec {
+  margin-bottom: var(--cl-section-gap) !important;
+  padding: var(--cl-section-padding) !important;
+  background: var(--cl-card-background);
+  border: 1px solid var(--cl-card-border);
+  border-radius: var(--cl-section-radius);
+  box-shadow: var(--cl-card-shadow);
+  overflow: hidden;
+}
+
+.sec > header {
+  margin: 0 0 4px !important;
+  padding: 0 0 10px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--cl-card-border) !important;
+  background: transparent !important;
+}
+
+.sec > header h3 {
+  margin: 0;
+}
+
+.tabs .foot {
+  text-align: center;
+}
